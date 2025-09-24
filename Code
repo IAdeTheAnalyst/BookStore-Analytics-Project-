@@ -1,0 +1,120 @@
+-- 1. List all books along with their authors and prices.  
+/*
+SELECT 
+	Title,
+    Author,
+    Price
+FROM BOOKS
+*/
+-- 2. Find the top 5 most expensive books in the store.  
+/*
+SELECT 
+	Title,
+    price
+FROM BOOKS 
+order by price desc 
+limit 5
+*/
+
+-- 3. Show all customers who have purchased more than 3 books.  
+/*
+select 
+	name,
+    Quantity
+from customers a
+left join orders b
+on a.customer_id = b.customer_id
+left join books c 
+on b.book_id = c.book_id
+where quantity > 3
+order by quantity asc
+*/
+-- 4. Retrieve the total number of books sold by each author.  
+/*
+with total_number as (
+select 
+	author,
+    sum(Quantity) as total_sold
+from books a
+left join orders b
+	on a.book_id = b.book_id
+group by author
+)
+ select 
+	author,
+    coalesce(total_sold,0) as total_books_sold
+from total_number
+order by total_books_sold asc
+*/
+-- 5. Find the best-selling book (the one with the highest number of sales).  
+/*
+select 
+	title,
+  sum(Quantity) as sales
+from books a
+left join orders b
+on a.book_id = b.book_id
+group by title
+order by sales desc 
+limit 1
+*/
+
+-- 6. Show all orders placed in the April 2024 
+/* show columns from orders 
+ 
+SET SQL_SAFE_UPDATES = 0;
+
+UPDATE orders
+SET order_date = STR_TO_DATE(CAST(order_date AS CHAR), '%m/%d/%Y');
+
+SET SQL_SAFE_UPDATES = 1;
+*/
+/*
+select
+*
+from orders 
+where month(Order_Date) = 4 and year(order_date) = 2024
+order by day(order_date) asc
+*/
+
+
+-- 7. Calculate the total revenue generated from book sales.  
+/*
+select 
+round(sum(Total_Amount),2) as revenue 
+from books a 
+left join orders b
+on a.Book_ID = b.Book_ID
+*/
+
+-- 8. List customers who haven’t placed any orders yet.  
+/*
+select 
+	Name as no_orders_list
+from customers a
+left join orders b
+on a.Customer_ID = b.Customer_ID
+where quantity is null
+*/
+-- 9. Find the average price of books in each category/genre.  
+/*
+select 
+	genre,
+	round(avg(price),2) as average_price
+from books
+group by genre 
+order by average_price asc
+*/
+-- 10. Retrieve the details of customers who spent more than $200 in total purchases.
+/*
+select 
+	name,
+    round(sum(Total_Amount),2) as totals
+from customers a
+left join orders b
+on a.Customer_ID = b.Customer_ID
+group by name 
+having totals > 200
+order by totals asc
+*/
+
